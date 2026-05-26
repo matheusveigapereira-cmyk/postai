@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PostAI — Gerador de Posts com IA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="header-conteudo">
+      <div>
+        <h1>PostAI</h1>
+        <p>Gere posts e prompts de imagem com IA</p>
+      </div>
+      <button class="btn-hamburguer" onclick="abrirMenu()">☰</button>
+    </div>
+  </header>
+
+  <main>
+
+    <div class="abas">
+  <button class="aba aba-ativa" onclick="trocarAba('posts')">✍️ Posts</button>
+  <button class="aba" onclick="trocarAba('imagens')">🎨 Prompts de Imagem</button>
+  <button class="aba" onclick="trocarAba('roteiros')">🎬 Roteiros & Reels</button>
+  <button class="aba" onclick="trocarAba('leitura')">🔍 Ler Imagem</button>
+</div>
+
+    <!-- ABA POSTS -->
+    <div id="aba-posts" class="conteudo-aba">
+      <div class="layout">
+
+        <aside>
+          <section id="formulario-posts">
+            <div class="formulario-header">
+              <h2>Preencha as informações</h2>
+              <button class="btn-limpar" onclick="limparFormulario('posts')">🗑️ Limpar</button>
+            </div>
+
+            <div class="campo">
+              <label for="negocio">Nome ou tema do negócio</label>
+              <input type="text" id="negocio" placeholder="Ex: Barbearia do João">
+            </div>
+
+            <div class="campo">
+              <label for="produto">Produto ou serviço</label>
+              <input type="text" id="produto" placeholder="Ex: Corte de cabelo masculino">
+            </div>
+
+            <div class="campo">
+              <label for="conte-mais-posts">Conte mais (opcional)</label>
+              <textarea id="conte-mais-posts" class="campo-conte-mais" placeholder="Ex: temos promoção de verão, público feminino 25-40 anos, queremos destacar o diferencial do atendimento..."></textarea>
+            </div>
+
+            <div class="campo">
+              <label for="tom">Tom de voz</label>
+              <select id="tom">
+                <option value="profissional">Profissional</option>
+                <option value="descontraído">Descontraído</option>
+                <option value="inspiracional">Inspiracional</option>
+                <option value="urgente">Urgente</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="rede">Rede social</label>
+              <select id="rede">
+                <option value="Instagram">Instagram</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Twitter/X">Twitter/X</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="objetivo">Objetivo do post</label>
+              <select id="objetivo">
+                <option value="engajamento">Engajamento</option>
+                <option value="venda">Venda</option>
+                <option value="awareness">Awareness</option>
+                <option value="educativo">Educativo</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="tipo-post">Tipo de post</label>
+              <select id="tipo-post">
+                <option value="post comum">Post Comum</option>
+                <option value="promoção">Promoção</option>
+                <option value="oferta relâmpago">Oferta Relâmpago</option>
+                <option value="carrossel">Carrossel (sequência de slides)</option>
+                <option value="dica">Dica / Conteúdo Educativo</option>
+                <option value="storytelling">Storytelling</option>
+              </select>
+            </div>
+
+            <div class="campo">
+  <label>Cores desejadas</label>
+  <div class="cores-opcoes">
+    <button class="btn-cor-opcao ativo" onclick="selecionarCorOpcao(this, 'posts', 'aleatorio')">🎲 Aleatório</button>
+    <button class="btn-cor-opcao" onclick="selecionarCorOpcao(this, 'posts', 'escrever')">✏️ Escrever</button>
+    <button class="btn-cor-opcao" onclick="abrirModalCores('posts')">🎨 Escolher cor</button>
+  </div>
+  <div id="cor-input-posts" class="cor-input-area" style="display:none;">
+    <input type="text" id="cor-valor-posts" placeholder="Ex: azul royal, verde esmeralda, rosa claro...">
+  </div>
+  <div id="cor-visual-posts" class="cor-visual-preview" style="display:none;"></div>
+</div>
+
+            <button id="botao-gerar-posts" onclick="gerarPosts()">Gerar Posts</button>
+            <p id="limite-posts" class="mensagem-limite" style="display:none;">
+              🔒 Você usou suas 5 gerações gratuitas. <a href="#" onclick="abrirModal()">Assine para continuar gerando.</a>
+            </p>
+          </section>
+
+          <section id="historico">
+            <h2>Histórico da sessão</h2>
+            <div id="historico-lista">
+              <p class="historico-vazio">Nenhuma geração ainda.</p>
+            </div>
+          </section>
+        </aside>
+
+        <div class="coluna-resultado">
+          <div id="loading-posts" style="display:none;">
+            <p id="loading-texto-posts" class="loading-texto">Analisando seu negócio... ✨</p>
+          </div>
+          <section id="resultados-posts" style="display:none;">
+            <h2>Seus posts gerados</h2>
+            <div id="cards-posts"></div>
+          </section>
+          <div id="empty-posts" class="empty-state">
+            <div class="inspiracao-container">
+              <div class="inspiracao-bloco" id="feed-atividade">
+                <p class="inspiracao-label">🔴 Ao vivo</p>
+                <div id="atividade-texto" class="inspiracao-texto"></div>
+              </div>
+              <div class="inspiracao-bloco" id="feed-ideias">
+                <p class="inspiracao-label">💡 Ideias para você</p>
+                <div id="ideias-texto" class="inspiracao-texto"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="coluna-lateral-direita">
+          <div class="lateral-card">
+            <p class="lateral-titulo">🔴 Ao vivo</p>
+            <div id="atividade-lateral" class="lateral-feed"></div>
+          </div>
+          <div class="lateral-card">
+            <p class="lateral-titulo">💡 Ideias</p>
+            <div id="ideias-lateral" class="lateral-feed"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ABA IMAGENS -->
+    <div id="aba-imagens" class="conteudo-aba" style="display:none;">
+      <div class="layout">
+
+        <aside>
+          <section id="formulario-imagens">
+            <div class="formulario-header">
+              <h2>Descreva sua imagem</h2>
+              <button class="btn-limpar" onclick="limparFormulario('imagens')">🗑️ Limpar</button>
+            </div>
+
+            <div class="campo">
+              <label for="img-negocio">Nome ou tema do negócio</label>
+              <input type="text" id="img-negocio" placeholder="Ex: Barbearia do João">
+            </div>
+
+            <div class="campo">
+              <label for="img-produto">Produto ou serviço</label>
+              <input type="text" id="img-produto" placeholder="Ex: Corte de cabelo masculino">
+            </div>
+
+            <div class="campo">
+              <label for="conte-mais-imagens">Conte mais (opcional)</label>
+              <textarea id="conte-mais-imagens" class="campo-conte-mais" placeholder="Ex: quero algo minimalista com foco no produto, fundo branco, sensação de luxo..."></textarea>
+            </div>
+
+            <div class="campo">
+              <label for="img-rede">Rede social</label>
+              <select id="img-rede">
+                <option value="Instagram">Instagram</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Twitter/X">Twitter/X</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="img-estilo">Estilo visual</label>
+              <select id="img-estilo">
+                <option value="fotorrealista">Fotorrealista</option>
+                <option value="minimalista">Minimalista</option>
+                <option value="ilustração">Ilustração</option>
+                <option value="cinematográfico">Cinematográfico</option>
+              </select>
+            </div>
+
+            <div class="campo">
+  <label>Cores desejadas</label>
+  <div class="cores-opcoes">
+    <button class="btn-cor-opcao ativo" onclick="selecionarCorOpcao(this, 'imagens', 'aleatorio')">🎲 Aleatório</button>
+    <button class="btn-cor-opcao" onclick="selecionarCorOpcao(this, 'imagens', 'escrever')">✏️ Escrever</button>
+    <button class="btn-cor-opcao" onclick="abrirModalCores('imagens')">🎨 Escolher cor</button>
+  </div>
+  <div id="cor-input-imagens" class="cor-input-area" style="display:none;">
+    <input type="text" id="cor-valor-imagens" placeholder="Ex: azul royal, verde esmeralda, rosa claro...">
+  </div>
+  <div id="cor-visual-imagens" class="cor-visual-preview" style="display:none;"></div>
+</div>
+            <button id="botao-gerar-imagens" onclick="gerarPromptImagem()">Criar Prompts de Imagem</button>
+            <p id="limite-imagens" class="mensagem-limite" style="display:none;">
+              🔒 Você usou suas 2 gerações gratuitas. <a href="#" onclick="abrirModal()">Assine para continuar gerando.</a>
+            </p>
+          </section>
+        </aside>
+
+        <div class="coluna-resultado">
+          <div id="loading-imagens" style="display:none;">
+            <p id="loading-texto-imagens" class="loading-texto">Criando seus prompts... ✨</p>
+          </div>
+          <section id="resultados-imagens" style="display:none;">
+            <h2>Seus prompts de imagem</h2>
+            <p class="instrucao-prompt">✏️ Edite os campos entre <strong>{chaves}</strong> diretamente no prompt. Depois copie e use no Midjourney, ChatGPT, DALL-E ou qualquer gerador de imagem.</p>
+            <div id="cards-imagens"></div>
+          </section>
+          <div id="empty-imagens" class="empty-state">
+            <p>🎨 Preencha o formulário e clique em <strong>Criar Prompts de Imagem</strong> para receber prompts prontos para editar e usar em qualquer gerador.</p>
+          </div>
+        </div>
+
+        <div class="coluna-lateral-direita">
+          <div class="lateral-card">
+            <p class="lateral-titulo">🔴 Ao vivo</p>
+            <div id="atividade-lateral-imagens" class="lateral-feed"></div>
+          </div>
+          <div class="lateral-card">
+            <p class="lateral-titulo">💡 Ideias</p>
+            <div id="ideias-lateral-imagens" class="lateral-feed"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ABA ROTEIROS -->
+    <div id="aba-roteiros" class="conteudo-aba" style="display:none;">
+      <div class="layout">
+
+        <aside>
+          <section id="formulario-roteiros">
+            <div class="formulario-header">
+              <h2>Crie seu roteiro</h2>
+              <button class="btn-limpar" onclick="limparFormulario('roteiros')">🗑️ Limpar</button>
+            </div>
+
+            <div class="campo">
+              <label for="rot-negocio">Nome ou tema do negócio</label>
+              <input type="text" id="rot-negocio" placeholder="Ex: Barbearia do João">
+            </div>
+
+            <div class="campo">
+              <label for="rot-produto">Produto ou serviço</label>
+              <input type="text" id="rot-produto" placeholder="Ex: Corte de cabelo masculino">
+            </div>
+
+            <div class="campo">
+              <label for="conte-mais-roteiros">Conte mais (opcional)</label>
+              <textarea id="conte-mais-roteiros" class="campo-conte-mais" placeholder="Ex: quero um gancho com pergunta, falar sobre transformação, mostrar antes e depois..."></textarea>
+            </div>
+
+            <div class="campo">
+              <label for="rot-objetivo">Objetivo do vídeo</label>
+              <select id="rot-objetivo">
+                <option value="engajamento">Engajamento</option>
+                <option value="venda">Venda</option>
+                <option value="awareness">Awareness</option>
+                <option value="educativo">Educativo</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="rot-duracao">Duração do vídeo</label>
+              <select id="rot-duracao">
+                <option value="15 segundos">15 segundos</option>
+                <option value="30 segundos">30 segundos</option>
+                <option value="60 segundos">60 segundos</option>
+                <option value="90 segundos">90 segundos</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="rot-tipo">O que gerar</label>
+              <select id="rot-tipo">
+                <option value="completo">Roteiro completo com deixas e legendas</option>
+                <option value="estrutura">Só a estrutura (gancho, meio, CTA)</option>
+              </select>
+            </div>
+
+            <div class="campo">
+  <label>Cores desejadas</label>
+  <div class="cores-opcoes">
+    <button class="btn-cor-opcao ativo" onclick="selecionarCorOpcao(this, 'roteiros', 'aleatorio')">🎲 Aleatório</button>
+    <button class="btn-cor-opcao" onclick="selecionarCorOpcao(this, 'roteiros', 'escrever')">✏️ Escrever</button>
+    <button class="btn-cor-opcao" onclick="abrirModalCores('roteiros')">🎨 Escolher cor</button>
+  </div>
+  <div id="cor-input-roteiros" class="cor-input-area" style="display:none;">
+    <input type="text" id="cor-valor-roteiros" placeholder="Ex: azul royal, verde esmeralda, rosa claro...">
+  </div>
+  <div id="cor-visual-roteiros" class="cor-visual-preview" style="display:none;"></div>
+</div>
+
+            <button id="botao-gerar-roteiros" onclick="gerarRoteiro()">Criar Roteiro</button>
+            <p id="limite-roteiros" class="mensagem-limite" style="display:none;">
+              🔒 Você usou suas 3 gerações gratuitas. <a href="#" onclick="abrirModal()">Assine para continuar gerando.</a>
+            </p>
+          </section>
+        </aside>
+
+        <div class="coluna-resultado">
+          <div id="loading-roteiros" style="display:none;">
+            <p id="loading-texto-roteiros" class="loading-texto">Desenvolvendo seu roteiro... ✨</p>
+          </div>
+          <section id="resultados-roteiros" style="display:none;">
+            <h2>Seu roteiro</h2>
+            <div id="cards-roteiros"></div>
+          </section>
+          <div id="empty-roteiros" class="empty-state">
+            <p>🎬 Preencha o formulário e clique em <strong>Criar Roteiro</strong> para gerar seu roteiro aqui.</p>
+          </div>
+        </div>
+
+        <div class="coluna-lateral-direita">
+          <div class="lateral-card">
+            <p class="lateral-titulo">🔴 Ao vivo</p>
+            <div id="atividade-lateral-roteiros" class="lateral-feed"></div>
+          </div>
+          <div class="lateral-card">
+            <p class="lateral-titulo">💡 Ideias</p>
+            <div id="ideias-lateral-roteiros" class="lateral-feed"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+<!-- ABA LEITURA DE IMAGEM -->
+<div id="aba-leitura" class="conteudo-aba" style="display:none;">
+  <div class="layout-leitura">
+
+    <aside>
+      <section id="formulario-leitura">
+        <h2>Analisar imagem</h2>
+
+        <div class="campo">
+          <label>Upload da imagem</label>
+          <div class="upload-area" id="upload-area" onclick="document.getElementById('input-imagem').click()">
+            <input type="file" id="input-imagem" accept="image/*" style="display:none;" onchange="previewImagem(this)">
+            <div id="upload-placeholder">
+              <p class="upload-icone">📷</p>
+              <p class="upload-texto">Clique para enviar uma imagem</p>
+              <p class="upload-subtexto">JPG, PNG ou WEBP</p>
+            </div>
+            <img id="upload-preview" style="display:none; max-width:100%; border-radius:8px;">
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="leitura-objetivo">O que você quer recriar?</label>
+          <select id="leitura-objetivo">
+            <option value="post">Post para rede social</option>
+            <option value="prompt-imagem">Prompt de imagem</option>
+            <option value="roteiro">Roteiro de vídeo</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="leitura-conte-mais">Conte mais (opcional)</label>
+          <textarea id="leitura-conte-mais" class="campo-conte-mais" placeholder="Ex: quero adaptar para minha loja de roupas, mantendo o estilo minimalista..."></textarea>
+        </div>
+
+        <button id="botao-analisar" onclick="analisarImagem()">🔍 Analisar Imagem</button>
+        <p id="limite-leitura" class="mensagem-limite" style="display:none;">
+          🔒 Você usou suas 3 análises gratuitas. <a href="#" onclick="abrirModal()">Assine para continuar.</a>
+        </p>
+      </section>
+    </aside>
+
+    <div class="coluna-resultado">
+      <div id="loading-leitura" style="display:none;">
+        <p id="loading-texto-leitura" class="loading-texto">Analisando a imagem... 🔍</p>
+      </div>
+      <section id="resultados-leitura" style="display:none;">
+        <h2>Análise da imagem</h2>
+        <div id="cards-leitura"></div>
+      </section>
+      <div id="empty-leitura" class="empty-state">
+        <p>🔍 Envie uma imagem e clique em <strong>Analisar Imagem</strong> para a IA descrever tudo e gerar um template pronto para você personalizar.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+  </main>
+
+  <!-- Modal de Upgrade -->
+  <div id="modal-upgrade" class="modal-escondido">
+    <div class="modal-overlay" onclick="fecharModal()"></div>
+    <div class="modal-box">
+      <button class="modal-fechar" onclick="fecharModal()">✕</button>
+      <div class="modal-icone">🚀</div>
+      <h2 class="modal-titulo">Você usou todas as gerações gratuitas</h2>
+      <p class="modal-subtitulo">Assine o PostAI e gere conteúdo ilimitado para o seu negócio.</p>
+      <div class="modal-planos">
+        <div class="plano">
+          <h3>Starter</h3>
+          <p class="plano-preco">R$ 29<span>/mês</span></p>
+          <ul>
+            <li>✅ 50 posts por mês</li>
+            <li>✅ 20 prompts de imagem</li>
+            <li>✅ 15 roteiros</li>
+            <li>✅ 3 sugestões por resultado</li>
+            <li>✅ Histórico completo</li>
+          </ul>
+          <button class="btn-plano" onclick="assinar('starter')">Assinar Starter</button>
+        </div>
+        <div class="plano plano-destaque">
+          <span class="plano-badge">Mais popular</span>
+          <h3>Pro</h3>
+          <p class="plano-preco">R$ 59<span>/mês</span></p>
+          <ul>
+            <li>✅ Posts ilimitados</li>
+            <li>✅ Prompts ilimitados</li>
+            <li>✅ Roteiros ilimitados</li>
+            <li>✅ Sugestões ilimitadas</li>
+            <li>✅ Histórico completo</li>
+            <li>✅ Suporte prioritário</li>
+          </ul>
+          <button class="btn-plano btn-plano-destaque" onclick="assinar('pro')">Assinar Pro</button>
+        </div>
+      </div>
+      <p class="modal-rodape">Cancele quando quiser. Sem fidelidade.</p>
+    </div>
+  </div>
+
+  <!-- Menu lateral -->
+  <div id="menu-overlay" class="menu-overlay" onclick="fecharMenu()"></div>
+  <div id="menu-lateral" class="menu-lateral">
+    <div class="menu-header">
+      <h2>Menu</h2>
+      <button class="menu-fechar" onclick="fecharMenu()">✕</button>
+    </div>
+
+    <div class="menu-nav">
+      <button class="menu-nav-btn ativo" onclick="trocarMenuSecao(this, 'historico')">🕓 Histórico</button>
+      <button class="menu-nav-btn" onclick="trocarMenuSecao(this, 'informacoes')">📖 Informações</button>
+      <button class="menu-nav-btn" onclick="trocarMenuSecao(this, 'faq')">❓ Dúvidas</button>
+      <button class="menu-nav-btn" onclick="trocarMenuSecao(this, 'geradores')">🔗 Ferramentas</button>
+<button class="menu-nav-btn" onclick="trocarMenuSecao(this, 'ideias')">💡 Ideias</button>
+    </div>
+
+    <!-- Seção Histórico -->
+    <div id="menu-secao-historico" class="menu-secao-conteudo">
+      <div id="historico-menu">
+        <p class="historico-vazio">Nenhuma geração ainda.</p>
+      </div>
+    </div>
+
+    <!-- Seção Informações -->
+    <div id="menu-secao-informacoes" class="menu-secao-conteudo" style="display:none;">
+      <div class="info-card">
+        <h4>✍️ Posts</h4>
+        <p>Gere até 3 variações de post para redes sociais. Escolha o tipo, tom, rede e objetivo.</p>
+        <ul>
+          <li><strong>Tipos:</strong> Post comum, promoção, oferta, carrossel, dica ou storytelling</li>
+          <li><strong>Tom:</strong> Profissional, descontraído, inspiracional ou urgente</li>
+          <li><strong>Limite gratuito:</strong> 5 gerações por sessão</li>
+          <li><strong>Sugestão:</strong> 1 alteração gratuita por card</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h4>🎨 Prompts de Imagem</h4>
+        <p>Gere prompts com variáveis entre {chaves} para usar no Midjourney, DALL-E ou ChatGPT.</p>
+        <ul>
+          <li><strong>Editável:</strong> Clique direto no prompt e edite</li>
+          <li><strong>Limite gratuito:</strong> 2 gerações por sessão</li>
+          <li><strong>Sugestão:</strong> 1 alteração gratuita por prompt</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h4>🎬 Roteiros & Reels</h4>
+        <p>Gere roteiros completos ou estruturas para vídeos curtos.</p>
+        <ul>
+          <li><strong>Completo:</strong> Gancho, desenvolvimento, legenda e CTA</li>
+          <li><strong>Estrutura:</strong> Gancho, tópicos e CTA</li>
+          <li><strong>Limite gratuito:</strong> 3 gerações por sessão</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Seção FAQ -->
+    <div id="menu-secao-faq" class="menu-secao-conteudo" style="display:none;">
+      <div class="faq-item">
+        <button class="faq-pergunta" onclick="toggleFaq(this)">O que são as tags coloridas?<span class="faq-icone">+</span></button>
+        <div class="faq-resposta">São palavras que descrevem o estilo do texto gerado. Ajudam a identificar o tom de cada variação rapidamente.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-pergunta" onclick="toggleFaq(this)">Como funciona a sugestão de alteração?<span class="faq-icone">+</span></button>
+        <div class="faq-resposta">Clique em "Sugerir alteração", descreva o que quer mudar e a IA reescreve. Cada resultado tem 1 sugestão gratuita.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-pergunta" onclick="toggleFaq(this)">O histórico some quando fecho o navegador?<span class="faq-icone">+</span></button>
+        <div class="faq-resposta">Sim, o histórico atual é da sessão. Assinantes terão histórico completo salvo na conta.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-pergunta" onclick="toggleFaq(this)">Os conteúdos gerados são únicos?<span class="faq-icone">+</span></button>
+        <div class="faq-resposta">Sim. A IA cria textos originais a cada geração. Nunca repete o mesmo resultado.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-pergunta" onclick="toggleFaq(this)">Posso cancelar a assinatura?<span class="faq-icone">+</span></button>
+        <div class="faq-resposta">Sim. Sem fidelidade, sem multa. Cancele a qualquer momento.</div>
+      </div>
+    </div>
+    
+   <!-- Seção Ideias -->
+<div id="menu-secao-ideias" class="menu-secao-conteudo" style="display:none;">
+  <p class="ferramentas-desc">Clique numa ideia para ver o prompt pronto. Você tem <strong id="ideias-restantes">3</strong> execuções gratuitas.</p>
+  <div id="ideias-lista"></div>
+  <p id="limite-ideias" class="mensagem-limite" style="display:none;">
+    🔒 Você usou suas 3 execuções gratuitas. <a href="#" onclick="abrirModal()">Assine para continuar.</a>
+  </p>
+</div>
+
+    <!-- Seção Ferramentas -->
+    <div id="menu-secao-geradores" class="menu-secao-conteudo" style="display:none;">
+      <p class="ferramentas-desc">Sites externos para complementar seu trabalho:</p>
+
+      <p class="ferramentas-categoria">🎨 Geradores de Imagem</p>
+      <div class="ferramentas-lista">
+        <a href="https://www.midjourney.com" target="_blank" class="ferramenta-link">Midjourney</a>
+        <a href="https://openai.com/dall-e-3" target="_blank" class="ferramenta-link">DALL-E 3</a>
+        <a href="https://stability.ai" target="_blank" class="ferramenta-link">Stable Diffusion</a>
+        <a href="https://firefly.adobe.com" target="_blank" class="ferramenta-link">Adobe Firefly</a>
+        <a href="https://ideogram.ai" target="_blank" class="ferramenta-link">Ideogram</a>
+        <a href="https://leonardo.ai" target="_blank" class="ferramenta-link">Leonardo AI</a>
+      </div>
+
+      <p class="ferramentas-categoria">🎬 Geradores de Vídeo</p>
+      <div class="ferramentas-lista">
+        <a href="https://runwayml.com" target="_blank" class="ferramenta-link">Runway ML</a>
+        <a href="https://www.synthesia.io" target="_blank" class="ferramenta-link">Synthesia</a>
+        <a href="https://pika.art" target="_blank" class="ferramenta-link">Pika Labs</a>
+        <a href="https://sora.com" target="_blank" class="ferramenta-link">Sora</a>
+        <a href="https://kling.kuaishou.com" target="_blank" class="ferramenta-link">Kling AI</a>
+        <a href="https://luma.ai" target="_blank" class="ferramenta-link">Luma Dream Machine</a>
+      </div>
+    </div>
+
+  </div>
+<!-- Modal seletor de cores -->
+<div id="modal-cores" class="modal-escondido">
+  <div class="modal-overlay" onclick="fecharModalCores()"></div>
+  <div class="modal-cores-box">
+    <div class="modal-cores-header">
+      <h3>Escolher cores</h3>
+      <button class="modal-fechar" onclick="fecharModalCores()">✕</button>
+    </div>
+
+    <div class="cores-seletor-container">
+
+      <!-- Seletor visual HTML/CSS -->
+      <div class="cores-seletor-esquerda">
+        <p class="cores-secao-titulo">🎨 Seletor Visual</p>
+        <div class="picker-wrapper">
+          <canvas id="color-picker-canvas" width="220" height="180"></canvas>
+          <div class="picker-barra-escuridao">
+            <canvas id="color-picker-barra" width="20" height="180"></canvas>
+          </div>
+        </div>
+        <div class="picker-preview">
+          <div id="picker-cor-preview" class="picker-cor-quadrado"></div>
+          <div>
+            <p class="picker-cor-hex" id="picker-hex-texto">#000000</p>
+            <p class="picker-cor-rgb" id="picker-rgb-texto">RGB(0, 0, 0)</p>
+          </div>
+        </div>
+        <button class="btn-adicionar-cor" onclick="adicionarCorSelecionada()">+ Adicionar esta cor</button>
+      </div>
+
+      <!-- Círculo Pantone -->
+      <div class="cores-seletor-direita">
+        <p class="cores-secao-titulo">🟣 Cores Pantone</p>
+        <div class="pantone-grid">
+          <div class="pantone-cor" style="background:#FF6B6B" data-nome="Pantone Coral" data-hex="#FF6B6B" onclick="selecionarPantone(this)" title="Pantone Coral"></div>
+          <div class="pantone-cor" style="background:#FF8E53" data-nome="Pantone Tangerine" data-hex="#FF8E53" onclick="selecionarPantone(this)" title="Pantone Tangerine"></div>
+          <div class="pantone-cor" style="background:#FFD93D" data-nome="Pantone Yellow" data-hex="#FFD93D" onclick="selecionarPantone(this)" title="Pantone Yellow"></div>
+          <div class="pantone-cor" style="background:#6BCB77" data-nome="Pantone Green" data-hex="#6BCB77" onclick="selecionarPantone(this)" title="Pantone Green"></div>
+          <div class="pantone-cor" style="background:#4D96FF" data-nome="Pantone Blue" data-hex="#4D96FF" onclick="selecionarPantone(this)" title="Pantone Blue"></div>
+          <div class="pantone-cor" style="background:#845EC2" data-nome="Pantone Purple" data-hex="#845EC2" onclick="selecionarPantone(this)" title="Pantone Purple"></div>
+          <div class="pantone-cor" style="background:#FF9671" data-nome="Pantone Peach" data-hex="#FF9671" onclick="selecionarPantone(this)" title="Pantone Peach"></div>
+          <div class="pantone-cor" style="background:#F9F871" data-nome="Pantone Lemon" data-hex="#F9F871" onclick="selecionarPantone(this)" title="Pantone Lemon"></div>
+          <div class="pantone-cor" style="background:#00C9A7" data-nome="Pantone Mint" data-hex="#00C9A7" onclick="selecionarPantone(this)" title="Pantone Mint"></div>
+          <div class="pantone-cor" style="background:#C34B4B" data-nome="Pantone Burgundy" data-hex="#C34B4B" onclick="selecionarPantone(this)" title="Pantone Burgundy"></div>
+          <div class="pantone-cor" style="background:#1A1A2E" data-nome="Pantone Navy" data-hex="#1A1A2E" onclick="selecionarPantone(this)" title="Pantone Navy"></div>
+          <div class="pantone-cor" style="background:#E2B4BD" data-nome="Pantone Rose" data-hex="#E2B4BD" onclick="selecionarPantone(this)" title="Pantone Rose"></div>
+          <div class="pantone-cor" style="background:#7C7C7C" data-nome="Pantone Gray" data-hex="#7C7C7C" onclick="selecionarPantone(this)" title="Pantone Gray"></div>
+          <div class="pantone-cor" style="background:#F5F5F5" data-nome="Pantone White" data-hex="#F5F5F5" onclick="selecionarPantone(this)" title="Pantone White"></div>
+          <div class="pantone-cor" style="background:#2C2C2C" data-nome="Pantone Black" data-hex="#2C2C2C" onclick="selecionarPantone(this)" title="Pantone Black"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Cores selecionadas -->
+    <div class="cores-selecionadas-area">
+      <p class="cores-secao-titulo">Cores selecionadas:</p>
+      <div id="cores-selecionadas-lista" class="cores-selecionadas-lista">
+        <p class="cores-vazio">Nenhuma cor selecionada ainda.</p>
+      </div>
+      <div class="cores-modal-footer">
+        <button class="btn-limpar-cores" onclick="limparCoresSelecionadas()">Limpar</button>
+        <button class="btn-confirmar-cores" onclick="confirmarCores()">Confirmar seleção</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
